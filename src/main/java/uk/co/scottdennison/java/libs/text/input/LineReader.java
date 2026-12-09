@@ -9,6 +9,12 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
 public final class LineReader {
+	public static enum BooleanGridShape {
+		JAGGED,
+		RECTANGLE,
+		SQUARE
+	};
+
 	private interface Processor<T> {
 		T process(char[] chars, int offset, int count);
 
@@ -48,6 +54,57 @@ public final class LineReader {
 		@Override
 		public boolean isEmpty(char[] chars) {
 			return chars.length < 1;
+		}
+	}
+
+	private static class BooleanGridProcessor implements Processor<boolean[]> {
+		private static final int NO_2D_REQUIRED = -2;
+		private static final int NO_WIDTH_YET = -1;
+
+		private final char trueChar;
+		private final char falseChar;
+		private int width;
+
+        private BooleanGridProcessor(char trueChar, char falseChar, boolean require2D) {
+            this.trueChar = trueChar;
+            this.falseChar = falseChar;
+			this.width = require2D ? NO_WIDTH_YET : NO_2D_REQUIRED;
+        }
+
+        @Override
+		public boolean[] process(char[] chars, int offset, int count) {
+			switch (width) {
+				case NO_2D_REQUIRED:
+					break;
+				case NO_WIDTH_YET:
+					width = count;
+					break;
+                default:
+					if (count != width) {
+						throw new IllegalStateException("Not 2D");
+					}
+			}
+			boolean[] result = new boolean[count];
+			for (int resultIndex=0, charsIndex=offset; resultIndex<count; resultIndex++, charsIndex++) {
+				char chr = chars[charsIndex];
+				boolean bool;
+				if (chr == trueChar) {
+					bool = true;
+				}
+				else if (chr == falseChar) {
+					bool = false;
+				}
+				else {
+					throw new IllegalStateException("Unexpected character");
+				}
+				result[resultIndex] = bool;
+			}
+			return result;
+		}
+
+		@Override
+		public boolean isEmpty(boolean[] result) {
+			return result.length < 1;
 		}
 	}
 
@@ -244,5 +301,13 @@ public final class LineReader {
 
 	public static Stream<char[]> charArraysStream(char[] chars) {
 		return LineReader.create(chars).charArraysStream();
+	}
+
+	public static boolean[][] booleanGrid(char[] chars, char trueChar, char falseChar, BooleanGridShape shape) {
+		boolean[][] result = LineReader.createWithoutCopy(chars).list(new BooleanGridProcessor(trueChar, falseChar, shape != BooleanGridShape.JAGGED), true).toArray(new boolean[0][]);
+		if (shape == BooleanGridShape.SQUARE && result.length != result[0].length) {
+			throw new IllegalStateException("Non-square grid.");
+		}
+		return result;
 	}
 }

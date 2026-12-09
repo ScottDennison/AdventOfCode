@@ -266,6 +266,18 @@ All solutions are run against 4 different sets of puzzle inputs, plus any provid
 | 2025 | 10  | No                                                                                                      |                                              |
 | 2025 | 11  | No                                                                                                      |                                              |
 | 2025 | 12  | No                                                                                                      |                                              |
+| 2026 | 01  | [Yes](/src/main/java/uk/co/scottdennison/java/soft/challenges/adventofcode/puzzles/year2026/Day01.java) | Yes                                          |
+| 2026 | 02  | [Yes](/src/main/java/uk/co/scottdennison/java/soft/challenges/adventofcode/puzzles/year2026/Day02.java) | Yes                                          |
+| 2026 | 03  | [Yes](/src/main/java/uk/co/scottdennison/java/soft/challenges/adventofcode/puzzles/year2026/Day03.java) | Yes                                          |
+| 2026 | 04  | [Yes](/src/main/java/uk/co/scottdennison/java/soft/challenges/adventofcode/puzzles/year2026/Day04.java) | Yes                                          |
+| 2026 | 05  | [Yes](/src/main/java/uk/co/scottdennison/java/soft/challenges/adventofcode/puzzles/year2026/Day05.java) | Yes                                          |
+| 2026 | 06  | No                                                                                                      |                                              |
+| 2026 | 07  | No                                                                                                      |                                              |
+| 2026 | 08  | No                                                                                                      |                                              |
+| 2026 | 09  | Not yet out at time of writing                                                                          |                                              |
+| 2026 | 10  | Not yet out at time of writing                                                                          |                                              |
+| 2026 | 11  | Not yet out at time of writing                                                                          |                                              |
+| 2026 | 12  | Not yet out at time of writing                                                                          |                                              |
 
 Note that timing is done on a machine of the following spec:
 * Intel i9-10900K CPU @ 3.70GHz

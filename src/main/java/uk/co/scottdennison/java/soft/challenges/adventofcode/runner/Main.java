@@ -38,7 +38,7 @@ public class Main {
 	private static final Pattern PATTERN_NEWLINE = Pattern.compile("\\R");
 
 	private static final int MIN_YEAR = 2015;
-	private static final int MAX_YEAR = 2025;
+	private static final int MAX_YEAR = 2026;
 	private static final int MIN_DAY = 1;
 	private static final int START_YEAR_OF_REDUCED_PUZZLES = 2025;
 	private static final int MAX_DAY_PRE_REDUCED_PUZZLES = 25;
