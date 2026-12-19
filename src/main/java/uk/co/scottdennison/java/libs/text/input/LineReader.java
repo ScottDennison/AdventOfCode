@@ -5,6 +5,8 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Spliterator;
 import java.util.Spliterators;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 
@@ -17,11 +19,13 @@ public final class LineReader {
 
 	private interface Processor<T> {
 		T process(char[] chars, int offset, int count);
+	}
 
+	private interface TrimmableProcessor<T> extends Processor<T> {
 		boolean isEmpty(T t);
 	}
 
-	private static class StringProcessor implements Processor<String> {
+	private static class StringProcessor implements TrimmableProcessor<String> {
 		public static final StringProcessor INSTANCE = new StringProcessor();
 
 		private StringProcessor() {
@@ -38,7 +42,7 @@ public final class LineReader {
 		}
 	}
 
-	private static class CharArrayProcessor implements Processor<char[]> {
+	private static class CharArrayProcessor implements TrimmableProcessor<char[]> {
 		public static final CharArrayProcessor INSTANCE = new CharArrayProcessor();
 
 		private CharArrayProcessor() {
@@ -57,7 +61,7 @@ public final class LineReader {
 		}
 	}
 
-	private static class BooleanGridProcessor implements Processor<boolean[]> {
+	private static class BooleanGridProcessor implements TrimmableProcessor<boolean[]> {
 		private static final int NO_2D_REQUIRED = -2;
 		private static final int NO_WIDTH_YET = -1;
 
@@ -105,6 +109,23 @@ public final class LineReader {
 		@Override
 		public boolean isEmpty(boolean[] result) {
 			return result.length < 1;
+		}
+	}
+
+	private static class RegexProcessor implements Processor<Matcher> {
+		private final Pattern pattern;
+
+		private RegexProcessor(Pattern pattern) {
+			this.pattern = pattern;
+		}
+
+		@Override
+		public Matcher process(char[] chars, int offset, int count) {
+			Matcher matcher = pattern.matcher(new String(chars, offset, count));
+			if (!matcher.matches()) {
+				throw new IllegalStateException("Could not parse line");
+			}
+			return matcher;
 		}
 	}
 
@@ -205,6 +226,10 @@ public final class LineReader {
 		return this.iterator(CharArrayProcessor.INSTANCE);
 	}
 
+	public java.util.Iterator<Matcher> regexIterator(Pattern pattern) {
+		return this.iterator(new RegexProcessor(pattern));
+	}
+
 	private <T> Iterator<T> iterator(Processor<T> processor) {
 		return new Iterator<>(this.chars, processor);
 	}
@@ -225,7 +250,7 @@ public final class LineReader {
 		return this.charArraysList(trimEmpty).toArray(new char[0][]);
 	}
 
-	private <T> List<T> list(Processor<T> processor, boolean trimEmpty) {
+	private <T> List<T> list(TrimmableProcessor<T> processor, boolean trimEmpty) {
 		Iterator<T> iterator = this.iterator(processor);
 		List<T> items = new ArrayList<>();
 		while (iterator.hasNext()) {
@@ -251,12 +276,20 @@ public final class LineReader {
 		return LineReader.this::charArraysIterator;
 	}
 
+	public Iterable<Matcher> regexes(Pattern pattern) {
+		return () -> this.regexIterator(pattern);
+	}
+
 	public Stream<String> stringsStream() {
 		return stream(this.stringsIterator());
 	}
 
 	public Stream<char[]> charArraysStream() {
 		return stream(this.charArraysIterator());
+	}
+
+	public Stream<Matcher> regexesStream(Pattern pattern) {
+		return stream(this.regexIterator(pattern));
 	}
 
 	private static <T> Stream<T> stream(java.util.Iterator<T> iterator) {
@@ -269,6 +302,10 @@ public final class LineReader {
 
 	public static java.util.Iterator<char[]> charArraysIterator(char[] chars) {
 		return LineReader.create(chars).charArraysIterator();
+	}
+
+	public static java.util.Iterator<Matcher> regexesIterator(char[] chars, Pattern pattern) {
+		return LineReader.create(chars).regexIterator(pattern);
 	}
 
 	public static List<String> stringsList(char[] chars, boolean trimEmpty) {
@@ -295,12 +332,20 @@ public final class LineReader {
 		return LineReader.create(chars).charArrays();
 	}
 
+	public static Iterable<Matcher> regexes(char[] chars, Pattern pattern) {
+		return LineReader.create(chars).regexes(pattern);
+	}
+
 	public static Stream<String> stringsStream(char[] chars) {
 		return LineReader.create(chars).stringsStream();
 	}
 
 	public static Stream<char[]> charArraysStream(char[] chars) {
 		return LineReader.create(chars).charArraysStream();
+	}
+
+	public static Stream<Matcher> regexesStream(char[] chars, Pattern pattern) {
+		return LineReader.create(chars).regexesStream(pattern);
 	}
 
 	public static boolean[][] booleanGrid(char[] chars, char trueChar, char falseChar, BooleanGridShape shape) {
