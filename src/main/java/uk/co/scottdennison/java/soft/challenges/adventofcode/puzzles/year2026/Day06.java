@@ -138,20 +138,28 @@ public class Day06 implements IPuzzle {
     }
 
     private static List<Transformation> TRANSFORMATIONS = Arrays.asList(
-        (coordinate, gridSize) -> new Coordinate(coordinate.getY(), coordinate.getX()),                                     // 0°
-        (coordinate, gridSize) -> new Coordinate(coordinate.getX(), gridSize - 1 - coordinate.getY()),                   // 90° CW
-        (coordinate, gridSize) -> new Coordinate(gridSize - 1 - coordinate.getY(), gridSize - 1 - coordinate.getX()), // 180° CW
-        (coordinate, gridSize) -> new Coordinate(gridSize - 1 - coordinate.getX(), coordinate.getY()),                   // 270° CW
-        (coordinate, gridSize) -> new Coordinate(coordinate.getY(), gridSize - 1 - coordinate.getX()),                   // Flip H
-        (coordinate, gridSize) -> new Coordinate(coordinate.getX(), coordinate.getY()),                                     // 90° CW + Flip H
-        (coordinate, gridSize) -> new Coordinate(gridSize - 1 - coordinate.getY(), coordinate.getX()),                   // 180° CW + Flip H (aka Flip V)
-        (coordinate, gridSize) -> new Coordinate(gridSize - coordinate.getX(), gridSize - coordinate.getY())          // 270° CW + Flip H
+        // 0°
+        (coordinate, gridSize) -> new Coordinate(coordinate.getY(), coordinate.getX()),
+        // 90° CW
+        (coordinate, gridSize) -> new Coordinate(coordinate.getX(), gridSize - 1 - coordinate.getY()),
+        // 180° CW
+        (coordinate, gridSize) -> new Coordinate(gridSize - 1 - coordinate.getY(), gridSize - 1 - coordinate.getX()),
+        // 270° CW
+        (coordinate, gridSize) -> new Coordinate(gridSize - 1 - coordinate.getX(), coordinate.getY()),
+        // 0° + Flip H
+        (coordinate, gridSize) -> new Coordinate(coordinate.getY(), gridSize - 1 - coordinate.getX()),
+        // 90° CW + Flip H
+        (coordinate, gridSize) -> new Coordinate(coordinate.getX(), coordinate.getY()),
+        // 180° CW + Flip H (equivelent to Flip V)
+        (coordinate, gridSize) -> new Coordinate(gridSize - 1 - coordinate.getY(), coordinate.getX()),
+        // 270° CW + Flip H
+        (coordinate, gridSize) -> new Coordinate(gridSize - coordinate.getX(), gridSize - coordinate.getY())
     );
 
     @Override
     public IPuzzleResults runPuzzle(char[] inputCharacters, IPuzzleConfigProvider configProvider, boolean partBPotentiallyUnsolvable, PrintWriter printWriter) {
         Map<Integer, LightNode> lightNodesByID = parseLinks(inputCharacters);
-        Collection<DesiredLightDetails> partBDesiredLightDetailsCollection = parseDesiredLightIDCoordinates(configProvider.getPuzzleConfigChars("desired_light_id_coordinates"));
+        Collection<DesiredLightDetails> partBDesiredLightDetailsCollection = parseDesiredLightDetails(configProvider.getPuzzleConfigChars("desired_light_id_coordinates"));
         int partBTargetLightID = Integer.parseInt(new String(configProvider.getPuzzleConfigChars("target_light_id")).trim());
         int gridSize = computeGridSize(lightNodesByID);
         return new BasicPuzzleResults<>(
@@ -184,10 +192,10 @@ public class Day06 implements IPuzzle {
         return lightNodesByID;
     }
 
-    private static Collection<DesiredLightDetails> parseDesiredLightIDCoordinates(char[] configCharacters) {
-        List<DesiredLightDetails> desiredLightIDCoordinates = new ArrayList<>();
+    private static Collection<DesiredLightDetails> parseDesiredLightDetails(char[] configCharacters) {
+        Collection<DesiredLightDetails> desiredLightDetailsCollection = new ArrayList<>();
         for (Matcher desiredValueCoordinateMatcher : LineReader.regexes(configCharacters, DESIRED_LIGHT_ID_COORDINATE_PATTERN)) {
-            desiredLightIDCoordinates.add(
+            desiredLightDetailsCollection.add(
                 new DesiredLightDetails(
                     new Coordinate(
                         Integer.parseInt(desiredValueCoordinateMatcher.group("y")),
@@ -197,7 +205,7 @@ public class Day06 implements IPuzzle {
                 )
             );
         }
-        return desiredLightIDCoordinates;
+        return desiredLightDetailsCollection;
     }
 
     private static int computeGridSize(Map<Integer, LightNode> lightNodesByID) {
