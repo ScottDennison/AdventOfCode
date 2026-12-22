@@ -145,7 +145,7 @@ public class Day08 implements IPuzzle {
 				if (nextLoopNumber == null) {
 					break;
 				}
-				loopGCD = ExtendedEuclideanAlgorithm.solveForGcdOnly(loopGCD, nextLoopNumber);
+				loopGCD = ExtendedEuclideanAlgorithm.LongBased.solveForGcdOnly(loopGCD, nextLoopNumber);
 			}
 			if (loopGCD != firstLoopNumber) {
 				if (partBPotentiallyUnsolvable) {
@@ -155,7 +155,7 @@ public class Day08 implements IPuzzle {
 					throw new IllegalStateException("Unsolvable by this solution.");
 				}
 			}
-			overallLCM = (overallLCM * loopGCD) / ExtendedEuclideanAlgorithm.solveForGcdOnly(overallLCM, loopGCD);
+			overallLCM = (overallLCM * loopGCD) / ExtendedEuclideanAlgorithm.LongBased.solveForGcdOnly(overallLCM, loopGCD);
 		}
 		return overallLCM;
 	}

@@ -531,7 +531,7 @@ public class Day20 implements IPuzzle {
                 pendingModule = newPendingModule;
                 nextCounterBit <<= 1;
             }
-            result = ExtendedEuclideanAlgorithm.solveForLcmOnly(result, counterTargetValue);
+            result = ExtendedEuclideanAlgorithm.LongBased.solveForLcmOnly(result, counterTargetValue);
         }
 
         if (!remainingCentralConjunctionModules.isEmpty()) {

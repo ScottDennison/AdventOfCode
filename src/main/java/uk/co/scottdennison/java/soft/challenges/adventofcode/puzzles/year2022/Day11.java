@@ -330,7 +330,7 @@ public class Day11 implements IPuzzle {
         }
         final long moduloArithmaticModulo;
         if (useModuloArithmatic) {
-            moduloArithmaticModulo = Arrays.stream(monkeys).mapToLong(Monkey::getTestDivisor).reduce(1, ExtendedEuclideanAlgorithm::solveForLcmOnly);
+            moduloArithmaticModulo = Arrays.stream(monkeys).mapToLong(Monkey::getTestDivisor).reduce(1, ExtendedEuclideanAlgorithm.LongBased::solveForLcmOnly);
             if (moduloArithmaticModulo > Integer.MAX_VALUE) {
                 // old * old in danger of overflowing
                 throw new IllegalStateException("Modulo arithmatic too large - danger of overflow.");

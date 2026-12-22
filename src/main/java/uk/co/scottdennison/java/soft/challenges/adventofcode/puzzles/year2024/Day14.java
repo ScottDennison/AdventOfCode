@@ -85,7 +85,7 @@ public class Day14 implements IPuzzle {
         for (int robotIndex=0; robotIndex<robotCount; robotIndex++) {
             robots[robotIndex] = robotDefinitions[robotIndex].copy();
         }
-        int possibleSteps = (gridWidth * gridHeight) / (int)ExtendedEuclideanAlgorithm.solveForGcdOnly(gridWidth, gridHeight);
+        int possibleSteps = (gridWidth * gridHeight) / (int)ExtendedEuclideanAlgorithm.LongBased.solveForGcdOnly(gridWidth, gridHeight);
         int[][] cellsOccupied = new int[gridHeight][gridWidth];
         for (Robot robot : robots) {
             cellsOccupied[robot.getY()][robot.getX()]++;

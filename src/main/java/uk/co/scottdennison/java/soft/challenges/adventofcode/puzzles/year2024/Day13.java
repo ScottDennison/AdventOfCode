@@ -35,7 +35,7 @@ public class Day13 implements IPuzzle {
         long a = buttonAXDelta - buttonAYDelta;
         long b = buttonBXDelta - buttonBYDelta;
         long c = prizeX - prizeY;
-        ExtendedEuclideanAlgorithm.Result eeaResult = ExtendedEuclideanAlgorithm.solve(a,b);
+        ExtendedEuclideanAlgorithm.LongBased.Result eeaResult = ExtendedEuclideanAlgorithm.LongBased.solve(a,b);
         long gcd = eeaResult.getGcd();
         if (c % gcd != 0) {
             return OptionalLong.empty();
