@@ -1,6 +1,6 @@
 package uk.co.scottdennison.java.soft.challenges.adventofcode.puzzles.year2022;
 
-import uk.co.scottdennison.java.libs.math.ExtendedEuclideanAlgorithm;
+import uk.co.scottdennison.java.libs.math.EuclideanAlgorithm;
 import uk.co.scottdennison.java.soft.challenges.adventofcode.framework.BasicPuzzleResults;
 import uk.co.scottdennison.java.soft.challenges.adventofcode.framework.IPuzzle;
 import uk.co.scottdennison.java.soft.challenges.adventofcode.framework.IPuzzleConfigProvider;
@@ -330,7 +330,7 @@ public class Day11 implements IPuzzle {
         }
         final long moduloArithmaticModulo;
         if (useModuloArithmatic) {
-            moduloArithmaticModulo = Arrays.stream(monkeys).mapToLong(Monkey::getTestDivisor).reduce(1, ExtendedEuclideanAlgorithm.LongBased::solveForLcmOnly);
+            moduloArithmaticModulo = Arrays.stream(monkeys).mapToLong(Monkey::getTestDivisor).reduce(1, EuclideanAlgorithm.LongBased::solveForLcmOnly);
             if (moduloArithmaticModulo > Integer.MAX_VALUE) {
                 // old * old in danger of overflowing
                 throw new IllegalStateException("Modulo arithmatic too large - danger of overflow.");

@@ -1,8 +1,8 @@
 package uk.co.scottdennison.java.libs.math;
 
 public final class Fraction implements Comparable<Fraction> {
-    public static final Fraction ZERO = Fraction.fromInteger(0);
-    public static final Fraction ONE = Fraction.fromInteger(1);
+    public static final Fraction ZERO = Fraction.fromIntegerNoReference(0);
+    public static final Fraction ONE = Fraction.fromIntegerNoReference(1);
 
     private final int numerator;
     private final int denominator;
@@ -21,11 +21,22 @@ public final class Fraction implements Comparable<Fraction> {
         this.denominator = denominator;
     }
 
-    public static Fraction fromInteger(int wholeNumber) {
+    private static Fraction fromIntegerNoReference(int wholeNumber) {
         return new Fraction(
             wholeNumber,
             1
         );
+    }
+
+    public static Fraction fromInteger(int wholeNumber) {
+        switch (wholeNumber) {
+            case 0:
+                return ZERO;
+            case 1:
+                return ONE;
+            default:
+                return fromIntegerNoReference(wholeNumber);
+        }
     }
 
     public Fraction normalise() {
@@ -35,7 +46,7 @@ public final class Fraction implements Comparable<Fraction> {
             }
             return Fraction.ZERO;
         }
-        int gcd = ExtendedEuclideanAlgorithm.IntegerBased.solveForGcdOnly(numerator, denominator);
+        int gcd = EuclideanAlgorithm.IntegerBased.solveForGcdOnly(numerator, denominator);
         if (gcd == 1) {
             return this;
         }
@@ -45,29 +56,53 @@ public final class Fraction implements Comparable<Fraction> {
         );
     }
 
+    private static Fraction newFraction(int numerator, int denominator) {
+        if (numerator == 0) {
+            return ZERO;
+        }
+        else if (denominator == 1 && numerator == 1) {
+            return ONE;
+        }
+        else {
+            return new Fraction(numerator, denominator);
+        }
+    }
+
     public Fraction add(Fraction other) {
-        return new Fraction(
-            Math.addExact(Math.multiplyExact(numerator,other.denominator),Math.multiplyExact(other.numerator,denominator)),
-            Math.multiplyExact(denominator, other.denominator)
+        int gcd = EuclideanAlgorithm.IntegerBased.solveForGcdOnly(denominator, other.denominator);
+        int leftScale = other.denominator / gcd;
+        int rightScale = denominator / gcd;
+        return newFraction(
+            Math.addExact(
+                Math.multiplyExact(numerator, leftScale),
+                Math.multiplyExact(other.numerator, rightScale)
+            ),
+            Math.multiplyExact(denominator, leftScale)
         );
     }
 
     public Fraction subtract(Fraction other) {
-        return new Fraction(
-            Math.subtractExact(Math.multiplyExact(numerator,other.denominator),Math.multiplyExact(other.numerator,denominator)),
-            Math.multiplyExact(denominator, other.denominator)
+        int gcd = EuclideanAlgorithm.IntegerBased.solveForGcdOnly(denominator, other.denominator);
+        int leftScale = other.denominator / gcd;
+        int rightScale = denominator / gcd;
+        return newFraction(
+            Math.subtractExact(
+                Math.multiplyExact(numerator, leftScale),
+                Math.multiplyExact(other.numerator, rightScale)
+            ),
+            Math.multiplyExact(denominator, leftScale)
         );
     }
 
     public Fraction multiply(Fraction other) {
-        return new Fraction(
+        return newFraction(
             Math.multiplyExact(numerator, other.numerator),
             Math.multiplyExact(denominator, other.denominator)
         );
     }
 
     public Fraction divide(Fraction other) {
-        return new Fraction(
+        return newFraction(
             Math.multiplyExact(numerator, other.denominator),
             Math.multiplyExact(denominator, other.numerator)
         );
@@ -77,11 +112,11 @@ public final class Fraction implements Comparable<Fraction> {
         if (numerator == 0) {
             throw new ArithmeticException("Cannot calculate reciprocal of fraction with a numerator of 0");
         }
-        return new Fraction(denominator, numerator);
+        return newFraction(denominator, numerator);
     }
 
     public Fraction negate() {
-        return new Fraction(Math.negateExact(numerator), denominator);
+        return newFraction(Math.negateExact(numerator), denominator);
     }
 
     public int signum() {
@@ -130,6 +165,20 @@ public final class Fraction implements Comparable<Fraction> {
 
     public boolean isZero() {
         return isEqualToInteger(0);
+    }
+
+    public boolean isOne() {
+        return isEqualToInteger(1);
+    }
+
+    public int toInteger() {
+        Fraction normalised = normalise();
+        if (normalised.denominator == 1) {
+            return normalised.numerator;
+        }
+        else {
+            throw new IllegalStateException("Cannot convert fraction " + this + " to an integer.");
+        }
     }
 
     public Fraction min(Fraction other) {

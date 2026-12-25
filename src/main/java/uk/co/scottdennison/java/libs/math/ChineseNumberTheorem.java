@@ -28,7 +28,7 @@ public class ChineseNumberTheorem {
             upperN = Math.multiplyExact(upperN, nLeft);
             for (int rightIndex = leftIndex + 1; rightIndex < inputCount; rightIndex++) {
                 long nRight = inputs[rightIndex].getN();
-                long gcd = ExtendedEuclideanAlgorithm.LongBased.solve(nLeft, nRight).getGcd();
+                long gcd = EuclideanAlgorithm.LongBased.extendedSolve(nLeft, nRight).getGcd();
                 if (gcd != 1) {
                     throw new IllegalStateException("All n values must be pairwise coprime. " + nLeft + " and " + nRight + " have a gcd of " + gcd + ", and are therefore not pairwise coprime.");
                 }
@@ -49,7 +49,7 @@ public class ChineseNumberTheorem {
                 throw new IllegalArgumentException("All a values must be less than their equivalent n value. a value " + i + " is " + lowerAi);
             }
             long upperNi = upperN / lowerNi;
-            ExtendedEuclideanAlgorithm.LongBased.Result extendedEuclideanAlgorithmResult = ExtendedEuclideanAlgorithm.LongBased.solve(upperNi, lowerNi);
+            EuclideanAlgorithm.LongBased.ExtendedResult extendedEuclideanAlgorithmResult = EuclideanAlgorithm.LongBased.extendedSolve(upperNi, lowerNi);
             long s = extendedEuclideanAlgorithmResult.getBezoutCoefficientS();
             long t = extendedEuclideanAlgorithmResult.getBezoutCoefficientT();
             long mi;

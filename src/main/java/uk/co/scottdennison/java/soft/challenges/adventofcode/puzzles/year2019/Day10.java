@@ -1,6 +1,5 @@
 package uk.co.scottdennison.java.soft.challenges.adventofcode.puzzles.year2019;
 
-import uk.co.scottdennison.java.libs.math.ExtendedEuclideanAlgorithm;
 import uk.co.scottdennison.java.libs.text.input.LineReader;
 import uk.co.scottdennison.java.soft.challenges.adventofcode.framework.BasicPuzzleResults;
 import uk.co.scottdennison.java.soft.challenges.adventofcode.framework.IPuzzle;
@@ -9,12 +8,9 @@ import uk.co.scottdennison.java.soft.challenges.adventofcode.framework.IPuzzleRe
 
 import java.io.PrintWriter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.NavigableMap;
-import java.util.SortedMap;
 import java.util.TreeMap;
 
 public class Day10 implements IPuzzle {

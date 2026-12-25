@@ -1,6 +1,6 @@
 package uk.co.scottdennison.java.soft.challenges.adventofcode.puzzles.year2024;
 
-import uk.co.scottdennison.java.libs.math.ExtendedEuclideanAlgorithm;
+import uk.co.scottdennison.java.libs.math.EuclideanAlgorithm;
 import uk.co.scottdennison.java.libs.text.input.LineReader;
 import uk.co.scottdennison.java.soft.challenges.adventofcode.framework.BasicPuzzleResults;
 import uk.co.scottdennison.java.soft.challenges.adventofcode.framework.IPuzzle;
@@ -85,7 +85,7 @@ public class Day14 implements IPuzzle {
         for (int robotIndex=0; robotIndex<robotCount; robotIndex++) {
             robots[robotIndex] = robotDefinitions[robotIndex].copy();
         }
-        int possibleSteps = (gridWidth * gridHeight) / (int)ExtendedEuclideanAlgorithm.LongBased.solveForGcdOnly(gridWidth, gridHeight);
+        int possibleSteps = (gridWidth * gridHeight) / (int) EuclideanAlgorithm.LongBased.solveForGcdOnly(gridWidth, gridHeight);
         int[][] cellsOccupied = new int[gridHeight][gridWidth];
         for (Robot robot : robots) {
             cellsOccupied[robot.getY()][robot.getX()]++;

@@ -1,6 +1,6 @@
 package uk.co.scottdennison.java.soft.challenges.adventofcode.puzzles.year2023;
 
-import uk.co.scottdennison.java.libs.math.ExtendedEuclideanAlgorithm;
+import uk.co.scottdennison.java.libs.math.EuclideanAlgorithm;
 import uk.co.scottdennison.java.libs.text.input.LineReader;
 import uk.co.scottdennison.java.soft.challenges.adventofcode.framework.BasicPuzzleResults;
 import uk.co.scottdennison.java.soft.challenges.adventofcode.framework.IPuzzle;
@@ -145,7 +145,7 @@ public class Day08 implements IPuzzle {
 				if (nextLoopNumber == null) {
 					break;
 				}
-				loopGCD = ExtendedEuclideanAlgorithm.LongBased.solveForGcdOnly(loopGCD, nextLoopNumber);
+				loopGCD = EuclideanAlgorithm.LongBased.solveForGcdOnly(loopGCD, nextLoopNumber);
 			}
 			if (loopGCD != firstLoopNumber) {
 				if (partBPotentiallyUnsolvable) {
@@ -155,7 +155,7 @@ public class Day08 implements IPuzzle {
 					throw new IllegalStateException("Unsolvable by this solution.");
 				}
 			}
-			overallLCM = (overallLCM * loopGCD) / ExtendedEuclideanAlgorithm.LongBased.solveForGcdOnly(overallLCM, loopGCD);
+			overallLCM = (overallLCM * loopGCD) / EuclideanAlgorithm.LongBased.solveForGcdOnly(overallLCM, loopGCD);
 		}
 		return overallLCM;
 	}

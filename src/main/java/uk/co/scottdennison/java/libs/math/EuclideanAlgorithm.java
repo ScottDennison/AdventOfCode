@@ -1,18 +1,18 @@
 package uk.co.scottdennison.java.libs.math;
 
-public class ExtendedEuclideanAlgorithm {
-    private ExtendedEuclideanAlgorithm() {}
+public class EuclideanAlgorithm {
+    private EuclideanAlgorithm() {}
 
     public static class IntegerBased {
         private IntegerBased() {
         }
 
-        public static class Result {
+        public static class ExtendedResult {
             private final int gcd;
             private final int bezoutCoefficientS;
             private final int bezoutCoefficientT;
 
-            public Result(int gcd, int bezoutCoefficientS, int bezoutCoefficientT) {
+            public ExtendedResult(int gcd, int bezoutCoefficientS, int bezoutCoefficientT) {
                 this.gcd = gcd;
                 this.bezoutCoefficientS = bezoutCoefficientS;
                 this.bezoutCoefficientT = bezoutCoefficientT;
@@ -32,15 +32,24 @@ public class ExtendedEuclideanAlgorithm {
         }
 
         public static int solveForLcmOnly(int a, int b) {
-            return Math.multiplyExact(a, b) / solveForGcdOnly(a, b);
+            if (a == 0 || b == 0) {
+                return 0;
+            }
+            int gcd = solveForGcdOnly(a, b);
+            return Math.abs(Math.multiplyExact(a / gcd, b));
         }
 
         public static int solveForGcdOnly(int a, int b) {
-            return solve(a, b).getGcd();
+            while (b != 0) {
+                int temp = b;
+                b = a % b;
+                a = temp;
+            }
+            return Math.abs(a);
         }
 
         // Based on https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm#Pseudocode
-        public static Result solve(int a, int b) {
+        public static ExtendedResult extendedSolve(int a, int b) {
             int s = 0;
             int oldS = 1;
             int r = b;
@@ -61,7 +70,7 @@ public class ExtendedEuclideanAlgorithm {
             } else {
                 bezoutT = 0;
             }
-            return new Result(oldR, oldS, bezoutT);
+            return new ExtendedResult(oldR, oldS, bezoutT);
         }
     }
 
@@ -69,12 +78,12 @@ public class ExtendedEuclideanAlgorithm {
         private LongBased() {
         }
 
-        public static class Result {
+        public static class ExtendedResult {
             private final long gcd;
             private final long bezoutCoefficientS;
             private final long bezoutCoefficientT;
 
-            public Result(long gcd, long bezoutCoefficientS, long bezoutCoefficientT) {
+            public ExtendedResult(long gcd, long bezoutCoefficientS, long bezoutCoefficientT) {
                 this.gcd = gcd;
                 this.bezoutCoefficientS = bezoutCoefficientS;
                 this.bezoutCoefficientT = bezoutCoefficientT;
@@ -94,15 +103,24 @@ public class ExtendedEuclideanAlgorithm {
         }
 
         public static long solveForLcmOnly(long a, long b) {
-            return Math.multiplyExact(a, b) / solveForGcdOnly(a, b);
+            if (a == 0 || b == 0) {
+                return 0;
+            }
+            long gcd = solveForGcdOnly(a, b);
+            return Math.abs(Math.multiplyExact(a / gcd, b));
         }
 
         public static long solveForGcdOnly(long a, long b) {
-            return solve(a, b).getGcd();
+            while (b != 0) {
+                long temp = b;
+                b = a % b;
+                a = temp;
+            }
+            return Math.abs(a);
         }
 
         // Based on https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm#Pseudocode
-        public static Result solve(long a, long b) {
+        public static ExtendedResult extendedSolve(long a, long b) {
             long s = 0;
             long oldS = 1;
             long r = b;
@@ -123,7 +141,7 @@ public class ExtendedEuclideanAlgorithm {
             } else {
                 bezoutT = 0;
             }
-            return new Result(oldR, oldS, bezoutT);
+            return new ExtendedResult(oldR, oldS, bezoutT);
         }
     }
 }

@@ -1,6 +1,6 @@
 package uk.co.scottdennison.java.soft.challenges.adventofcode.puzzles.year2023;
 
-import uk.co.scottdennison.java.libs.math.ExtendedEuclideanAlgorithm;
+import uk.co.scottdennison.java.libs.math.EuclideanAlgorithm;
 import uk.co.scottdennison.java.libs.text.input.LineReader;
 import uk.co.scottdennison.java.soft.challenges.adventofcode.framework.BasicPuzzleResults;
 import uk.co.scottdennison.java.soft.challenges.adventofcode.framework.IPuzzle;
@@ -531,7 +531,7 @@ public class Day20 implements IPuzzle {
                 pendingModule = newPendingModule;
                 nextCounterBit <<= 1;
             }
-            result = ExtendedEuclideanAlgorithm.LongBased.solveForLcmOnly(result, counterTargetValue);
+            result = EuclideanAlgorithm.LongBased.solveForLcmOnly(result, counterTargetValue);
         }
 
         if (!remainingCentralConjunctionModules.isEmpty()) {

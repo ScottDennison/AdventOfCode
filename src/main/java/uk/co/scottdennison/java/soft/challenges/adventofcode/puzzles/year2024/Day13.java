@@ -1,6 +1,6 @@
 package uk.co.scottdennison.java.soft.challenges.adventofcode.puzzles.year2024;
 
-import uk.co.scottdennison.java.libs.math.ExtendedEuclideanAlgorithm;
+import uk.co.scottdennison.java.libs.math.EuclideanAlgorithm;
 import uk.co.scottdennison.java.soft.challenges.adventofcode.framework.BasicPuzzleResults;
 import uk.co.scottdennison.java.soft.challenges.adventofcode.framework.IPuzzle;
 import uk.co.scottdennison.java.soft.challenges.adventofcode.framework.IPuzzleConfigProvider;
@@ -35,7 +35,7 @@ public class Day13 implements IPuzzle {
         long a = buttonAXDelta - buttonAYDelta;
         long b = buttonBXDelta - buttonBYDelta;
         long c = prizeX - prizeY;
-        ExtendedEuclideanAlgorithm.LongBased.Result eeaResult = ExtendedEuclideanAlgorithm.LongBased.solve(a,b);
+        EuclideanAlgorithm.LongBased.ExtendedResult eeaResult = EuclideanAlgorithm.LongBased.extendedSolve(a,b);
         long gcd = eeaResult.getGcd();
         if (c % gcd != 0) {
             return OptionalLong.empty();
