@@ -52,12 +52,15 @@ public class Main {
 		private List<Integer> days;
 
 		@Option(name = "-u", aliases = "--user", usage = "only run puzzle data sets for user u")
-		private List<Integer> users;
+		private List<String> users;
+
+		@Option(name = "-e", aliases = "--example", usage = "only run puzzle data sets for example e")
+		private List<String> examples;
 
 		@Option(name = "-j", aliases = "--pre-run-for-jit", usage = "run each data set twice, discarding the first time, in a bid to pre-JIT the code")
 		private boolean preRunForJIT;
 
-		private Set<Integer> processSetList(List<Integer> values) {
+		private <T> Set<T> processSetList(List<T> values) {
 			if (values == null) {
 				return Collections.emptySet();
 			}
@@ -72,8 +75,12 @@ public class Main {
 			return this.processSetList(this.days);
 		}
 
-		public Set<Integer> getUsers() {
+		public Set<String> getUsers() {
 			return this.processSetList(this.users);
+		}
+
+		public Set<String> getExamples() {
+			return this.processSetList(this.examples);
 		}
 
 		public boolean isPreRunForJIT() {
@@ -228,14 +235,19 @@ public class Main {
 			this.createPuzzleInstance();
 		}
 
-		public void run(PrintWriter consoleWriter, boolean restrictedCharacterSet, Set<Integer> userFilter, boolean preRunForJIT) {
+		public void run(PrintWriter consoleWriter, boolean restrictedCharacterSet, Set<String> userFilter, Set<String> exampleFilter, boolean preRunForJIT) {
 			Path dataPath = Paths.get(String.format("data/year%04d/day%02d/io", this.year, this.day));
 			consoleWriter.format("Running year %d day %d%n", this.year, this.day);
 			List<PuzzleRunResults> puzzleRunResults = new ArrayList<>();
-			if (userFilter.isEmpty()) {
-				puzzleRunResults.addAll(runWithDataSets(consoleWriter, dataPath, "Example", "Examples", "examples", preRunForJIT, null));
+			if (!userFilter.isEmpty() && !exampleFilter.isEmpty()) {
+				throw new IllegalStateException("Both user filter and example filter specified.");
 			}
-			puzzleRunResults.addAll(runWithDataSets(consoleWriter, dataPath, "User", "Users", "users", preRunForJIT, userFilter.stream().map(x -> x.toString()).collect(Collectors.toSet())));
+			if (userFilter.isEmpty()) {
+				puzzleRunResults.addAll(runWithDataSets(consoleWriter, dataPath, "Example", "Examples", "examples", preRunForJIT, exampleFilter));
+			}
+			if (exampleFilter.isEmpty()) {
+				puzzleRunResults.addAll(runWithDataSets(consoleWriter, dataPath, "User", "Users", "users", preRunForJIT, userFilter));
+			}
 			DisplayTextualTableBuilder displayTextualTableBuilder = new DisplayTextualTableBuilder();
 			displayTextualTableBuilder.setDefaultHorizontalAlignment(DisplayTextualTableBuilder.HorizontalAlignment.CENTER_BLOCK);
 			displayTextualTableBuilder.setDefaultVerticalAlignment(DisplayTextualTableBuilder.VerticalAlignment.MIDDLE);
@@ -443,10 +455,10 @@ public class Main {
 			cmdLineParser.printUsage(System.err);
 			return;
 		}
-		runPuzzles(commandLineBean.getYears(), commandLineBean.getDays(), commandLineBean.getUsers(), commandLineBean.isPreRunForJIT());
+		runPuzzles(commandLineBean.getYears(), commandLineBean.getDays(), commandLineBean.getUsers(), commandLineBean.getExamples(), commandLineBean.isPreRunForJIT());
 	}
 
-	private static void runPuzzles(Set<Integer> yearFilter, Set<Integer> dayFilter, Set<Integer> userFilter, boolean preRunForJIT) {
+	private static void runPuzzles(Set<Integer> yearFilter, Set<Integer> dayFilter, Set<String> userFilter, Set<String> exampleFilter, boolean preRunForJIT) {
 		List<PuzzleRunner> puzzleRunners = new ArrayList<>();
 		String mainClassName = Main.class.getName();
 		String mainPackageName = mainClassName.substring(0, mainClassName.lastIndexOf('.'));
@@ -491,7 +503,7 @@ public class Main {
 				restrictedCharacterSet = false;
 			}
 			for (PuzzleRunner puzzleRunner : puzzleRunners) {
-				puzzleRunner.run(consoleOutWriter, restrictedCharacterSet, userFilter, preRunForJIT);
+				puzzleRunner.run(consoleOutWriter, restrictedCharacterSet, userFilter, exampleFilter, preRunForJIT);
 			}
 		}
 	}

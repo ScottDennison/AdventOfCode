@@ -274,7 +274,7 @@ All solutions are run against 4 different sets of puzzle inputs, plus any provid
 | 2026 | 06  | [Yes](/src/main/java/uk/co/scottdennison/java/soft/challenges/adventofcode/puzzles/year2026/Day06.java) | Yes                                          |
 | 2026 | 07  | [Yes](/src/main/java/uk/co/scottdennison/java/soft/challenges/adventofcode/puzzles/year2026/Day07.java) | Yes                                          |
 | 2026 | 08  | [Yes](/src/main/java/uk/co/scottdennison/java/soft/challenges/adventofcode/puzzles/year2026/Day08.java) | Yes                                          |
-| 2026 | 09  | No                                                                                                      |                                              |
+| 2026 | 09  | [Yes](/src/main/java/uk/co/scottdennison/java/soft/challenges/adventofcode/puzzles/year2026/Day09.java) | Yes                                          |
 | 2026 | 10  | No                                                                                                      |                                              |
 | 2026 | 11  | No                                                                                                      |                                              |
 | 2026 | 12  | No                                                                                                      |                                              |
