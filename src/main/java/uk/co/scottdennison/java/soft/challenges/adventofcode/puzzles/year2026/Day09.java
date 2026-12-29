@@ -121,6 +121,14 @@ public class Day09 implements IPuzzle {
         public boolean hasEdge(Edge edge) {
             return edges.contains(edge);
         }
+
+        public boolean hasAllOfEdges(Set<Edge> requiredEdges) {
+            return edges.containsAll(requiredEdges);
+        }
+
+        public boolean hasNoneOfEdges(Set<Edge> forbiddenEdges) {
+            return Collections.disjoint(edges, forbiddenEdges);
+        }
     }
 
     private static class Line {
@@ -263,7 +271,8 @@ public class Day09 implements IPuzzle {
         int gridHeight = cellGrid.length;
         int gridWidth = cellGrid[0].length;
         boolean changed;
-        List<CellContents> possibleCellContents = new ArrayList<>(CellContents.values().length);
+        Set<Edge> requiredEdges = EnumSet.noneOf(Edge.class);
+        Set<Edge> forbiddenEdges = EnumSet.noneOf(Edge.class);
         do {
             changed = false;
             for (int y=0; y<gridHeight; y++) {
@@ -273,53 +282,51 @@ public class Day09 implements IPuzzle {
                     if (cell.getCellContents().getSwapStatus() != SwapStatus.NEEDS_SWAPPING) {
                         continue;
                     }
-                    possibleCellContents.clear();
-                    for (CellContents cellContents : CellContents.FINAL_ENTRIES) {
-                        boolean candidate = true;
-                        for (Edge edge : Edge.ALL_EDGES) {
-                            Cell neighbourCell;
-                            int neighbourY = y + edge.yDelta;
-                            int neighbourX = x + edge.xDelta;
-                            if (neighbourY < 0 || neighbourY >= gridHeight || neighbourX < 0 || neighbourX >= gridWidth) {
-                                neighbourCell = null;
-                            }
-                            else {
-                                neighbourCell = cellGrid[neighbourY][neighbourX];
-                            }
-                            if (neighbourCell == null) {
-                                if (cellContents.hasEdge(edge)) {
-                                    candidate = false;
-                                    break;
-                                }
-                            }
-                            else {
-                                CellContents neighbourCellContents = neighbourCell.getCellContents();
-                                if (neighbourCellContents.getSwapStatus() == SwapStatus.NEEDS_SWAPPING) {
-                                    if (completeSolve && cellContents.hasEdge(edge)) {
-                                        Line neighbourLine = neighbourCell.getLine();
-                                        if (line != null && neighbourLine != null && line == neighbourLine && lines.size() > 1) {
-                                            candidate = false;
-                                            break;
-                                        }
-                                    }
-                                }
-                                else if (neighbourCellContents.hasEdge(edge.getOpposite()) != cellContents.hasEdge(edge)) {
-                                    candidate = false;
-                                    break;
-                                }
-                            }
+                    requiredEdges.clear();
+                    forbiddenEdges.clear();
+                    boolean multipleLines = completeSolve && lines.size() > 1;
+                    for (Edge edge : Edge.ALL_EDGES) {
+                        int neighbourY = y + edge.yDelta;
+                        int neighbourX = x + edge.xDelta;
+                        Cell neighbourCell;
+                        if (neighbourY < 0 || neighbourY >= gridHeight || neighbourX < 0 || neighbourX >= gridWidth) {
+                            neighbourCell = null;
                         }
-                        if (candidate) {
-                            possibleCellContents.add(cellContents);
+                        else {
+                            neighbourCell = cellGrid[neighbourY][neighbourX];
+                        }
+                        if (neighbourCell == null) {
+                            forbiddenEdges.add(edge);
+                        }
+                        else {
+                            CellContents neighbourCellContents = neighbourCell.getCellContents();
+                            if (neighbourCellContents.getSwapStatus() == SwapStatus.NEEDS_SWAPPING) {
+                                if (multipleLines && line != null && line == neighbourCell.getLine()) {
+                                    forbiddenEdges.add(edge);
+                                }
+                            }
+                            else if (neighbourCellContents.hasEdge(edge.getOpposite())) {
+                                requiredEdges.add(edge);
+                            }
+                            else {
+                                forbiddenEdges.add(edge);
+                            }
                         }
                     }
-                    if (possibleCellContents.size() == 1) {
-                        CellContents newCellContents = possibleCellContents.get(0);
-                        cell.setCellContents(newCellContents);
+                    CellContents viableCellContents = null;
+                    for (CellContents cellContents : CellContents.FINAL_ENTRIES) {
+                        if (cellContents.hasAllOfEdges(requiredEdges) && cellContents.hasNoneOfEdges(forbiddenEdges)) {
+                            if (viableCellContents != null) {
+                                viableCellContents = null;
+                                break;
+                            }
+                            viableCellContents = cellContents;
+                        }
+                    }
+                    if (viableCellContents != null) {
+                        cell.setCellContents(viableCellContents);
                         checkForLineMergeAfterModification(nextLineID, lines, cellGrid, y, x);
                         changed = true;
-                    }
-                    else {
                     }
                 }
             }
