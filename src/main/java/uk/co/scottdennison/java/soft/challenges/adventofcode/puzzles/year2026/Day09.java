@@ -13,14 +13,12 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
-import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -55,11 +53,11 @@ public class Day09 implements IPuzzle {
             this.xDelta = xDelta;
         }
 
-        public int getyDelta() {
+        public int getYDelta() {
             return yDelta;
         }
 
-        public int getxDelta() {
+        public int getXDelta() {
             return xDelta;
         }
 
@@ -151,6 +149,10 @@ public class Day09 implements IPuzzle {
         public Collection<Cell> getCellsView() {
             return Collections.unmodifiableCollection(cells);
         }
+
+        public int getCellCount() {
+            return cells.size();
+        }
     }
 
     private static class Cell {
@@ -178,12 +180,22 @@ public class Day09 implements IPuzzle {
         }
     }
 
-    private static void iterateNeighbours(Cell[][] cellGrid, int y, int x, BiConsumer<Edge, Cell> neighbourConsumer) {
+    private static void checkForLineMergeAfterModification(MutableInt nextLineID, Set<Line> lines, Cell[][] cellGrid, int y, int x) {
         int gridHeight = cellGrid.length;
         int gridWidth = cellGrid[0].length;
-        CellContents cellContents = cellGrid[y][x].getCellContents();
+        Set<Line> linesToMerge = new HashSet<>();
+        Set<Cell> cellsWithoutLines = new HashSet<>();
+        Cell currentCell = cellGrid[y][x];
+        CellContents currentCellContents = currentCell.getCellContents();
+        boolean currentCellNeedsSwapping = currentCellContents.getSwapStatus() == SwapStatus.NEEDS_SWAPPING;
+        Line currentCellLine = currentCell.getLine();
+        if (currentCellLine == null) {
+            cellsWithoutLines.add(currentCell);
+        } else {
+            linesToMerge.add(currentCellLine);
+        }
         for (Edge edge : Edge.ALL_EDGES) {
-            if (!cellContents.hasEdge(edge)) {
+            if (!currentCellContents.hasEdge(edge)) {
                 continue;
             }
             int neighbourY = y + edge.yDelta;
@@ -201,30 +213,16 @@ public class Day09 implements IPuzzle {
             if (!neighbourCell.getCellContents().hasEdge(edge.getOpposite())) {
                 continue;
             }
-            neighbourConsumer.accept(edge, neighbourCell);
-        }
-    }
-
-    private static void checkForLineMergeAfterModification(MutableInt nextLineID, Set<Line> lines, Cell[][] cellGrid, int y, int x) {
-        int gridHeight = cellGrid.length;
-        int gridWidth = cellGrid[0].length;
-        Set<Line> linesToMerge = new HashSet<>();
-        Set<Cell> cellsWithoutLines = new HashSet<>();
-        Cell currentCell = cellGrid[y][x];
-        boolean currentCellNeedsSwapping = currentCell.getCellContents().getSwapStatus() == SwapStatus.NEEDS_SWAPPING;
-        BiConsumer<Edge, Cell> handler = (edge, cell) -> {
-            if (cell != currentCell && currentCellNeedsSwapping && cell.getCellContents().getSwapStatus() == SwapStatus.NEEDS_SWAPPING) {
-                return;
+            if (currentCellNeedsSwapping && neighbourCell.getCellContents().getSwapStatus() == SwapStatus.NEEDS_SWAPPING) {
+                continue;
             }
-            Line line = cell.getLine();
-            if (line == null) {
-                cellsWithoutLines.add(cell);
+            Line neighbourCellLine = neighbourCell.getLine();
+            if (neighbourCellLine == null) {
+                cellsWithoutLines.add(neighbourCell);
             } else {
-                linesToMerge.add(line);
+                linesToMerge.add(neighbourCellLine);
             }
-        };
-        handler.accept(null, currentCell);
-        iterateNeighbours(cellGrid, y, x, handler);
+        }
         switch (linesToMerge.size()) {
             case 0: {
                 if (currentCellNeedsSwapping) {
@@ -252,16 +250,25 @@ public class Day09 implements IPuzzle {
                 return;
             }
             default: {
-                Set<Cell> mergedLineCells = new HashSet<>(cellsWithoutLines);
+                Line lineToKeep = null;
                 for (Line line : linesToMerge) {
-                    mergedLineCells.addAll(line.getCellsView());
+                    if (lineToKeep == null || line.getCellCount() > lineToKeep.getCellCount()) {
+                        lineToKeep = line;
+                    }
                 }
-                Line newLine = new Line(nextLineID.getAndIncrement(), mergedLineCells);
-                for (Cell cell : mergedLineCells) {
-                    cell.setLine(newLine);
+                for (Cell cell : cellsWithoutLines) {
+                    lineToKeep.addCell(cell);
+                    cell.setLine(lineToKeep);
                 }
-                lines.removeAll(linesToMerge);
-                lines.add(newLine);
+                for (Line line : linesToMerge) {
+                    if (line != lineToKeep) {
+                        for (Cell cell : line.getCellsView()) {
+                            lineToKeep.addCell(cell);
+                            cell.setLine(lineToKeep);
+                        }
+                        lines.remove(line);
+                    }
+                }
                 return;
             }
         }
